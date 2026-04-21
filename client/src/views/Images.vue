@@ -240,7 +240,7 @@ const tags = ref([])
 const selectedCategory = ref(null)
 const selectedTag = ref(null)
 const keyword = ref('')
-const onlyMyImages = ref(true) // 默认选中"本人图片"
+const onlyMyImages = ref(false) // 默认关闭"本人图片"
 const viewMode = ref('grid')
 const selectedIds = ref([])
 const previewVisible = ref(false)
@@ -337,7 +337,7 @@ function handleReset() {
   selectedCategory.value = null
   selectedTag.value = null
   keyword.value = ''
-  onlyMyImages.value = true
+  onlyMyImages.value = false
   pagination.current = 1
   loadImages()
 }
