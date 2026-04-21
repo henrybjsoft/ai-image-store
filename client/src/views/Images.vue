@@ -126,6 +126,7 @@
             <div class="image-name" :title="image.original_name">{{ image.original_name }}</div>
             <div class="image-meta">
               <span class="category-badge" v-if="image.category_name">{{ image.category_name }}</span>
+              <span class="uploader" v-if="image.uploader_name">{{ image.uploader_name }}</span>
               <span class="size">{{ formatSize(image.file_size) }}</span>
             </div>
           </div>
@@ -140,34 +141,37 @@
         :key="image.id"
         class="list-item"
         :class="{ selected: selectedIds.includes(image.id) }"
+        @click="toggleSelect(image.id)"
       >
         <a-checkbox
           :checked="selectedIds.includes(image.id)"
           @change="toggleSelect(image.id)"
+          @click.stop
           class="item-checkbox"
         />
-        <img :src="getImageUrl(image)" class="item-thumb" />
-        <div class="item-info">
+        <img :src="getImageUrl(image)" class="item-thumb" @click.stop="handlePreview(image)" />
+        <div class="item-info" @click.stop="toggleSelect(image.id)">
           <div class="item-name">{{ image.original_name }}</div>
           <div class="item-desc">{{ image.description || '暂无描述' }}</div>
         </div>
-        <div class="item-category">
+        <div class="item-category" @click.stop="toggleSelect(image.id)">
           <span class="category-badge" v-if="image.category_name">{{ image.category_name }}</span>
         </div>
-        <div class="item-size">{{ formatSize(image.file_size) }}</div>
-        <div class="item-date">{{ formatDate(image.created_at) }}</div>
-        <div class="item-actions">
-          <a-button type="text" size="small" @click="handlePreview(image)">
+        <div class="item-uploader" @click.stop="toggleSelect(image.id)">{{ image.uploader_name || '-' }}</div>
+        <div class="item-size" @click.stop="toggleSelect(image.id)">{{ formatSize(image.file_size) }}</div>
+        <div class="item-date" @click.stop="toggleSelect(image.id)">{{ formatDate(image.created_at) }}</div>
+        <div class="item-actions" @click.stop>
+          <a-button type="text" size="small" @click.stop="handlePreview(image)">
             <EyeOutlined />
           </a-button>
-          <a-button type="text" size="small" @click="handleFavorite(image)">
+          <a-button type="text" size="small" @click.stop="handleFavorite(image)">
             <HeartFilled v-if="image.is_favorite" style="color: #ef4444" />
             <HeartOutlined v-else />
           </a-button>
-          <a-button type="text" size="small" @click="handleDownload(image)">
+          <a-button type="text" size="small" @click.stop="handleDownload(image)">
             <DownloadOutlined />
           </a-button>
-          <a-button type="text" size="small" danger v-if="canDelete(image)" @click="handleDelete(image)">
+          <a-button type="text" size="small" danger v-if="canDelete(image)" @click.stop="handleDelete(image)">
             <DeleteOutlined />
           </a-button>
         </div>
@@ -784,6 +788,11 @@ watch(() => route.query.keyword, (newKeyword) => {
   border-radius: 4px;
 }
 
+.uploader {
+  font-size: 12px;
+  color: #475569;
+}
+
 .size {
   font-size: 12px;
   color: #94a3b8;
@@ -808,6 +817,14 @@ watch(() => route.query.keyword, (newKeyword) => {
   border: 2px solid transparent;
 }
 
+.list-item {
+  cursor: pointer;
+}
+
+.list-item {
+  cursor: pointer;
+}
+
 .list-item:hover {
   box-shadow: 0 4px 12px rgba(0, 0, 0, 0.08);
 }
@@ -819,6 +836,7 @@ watch(() => route.query.keyword, (newKeyword) => {
 
 .item-checkbox {
   flex-shrink: 0;
+  cursor: default;
 }
 
 .item-thumb {
@@ -826,12 +844,14 @@ watch(() => route.query.keyword, (newKeyword) => {
   height: 64px;
   border-radius: 8px;
   object-fit: cover;
+  cursor: pointer;
   flex-shrink: 0;
 }
 
 .item-info {
   flex: 1;
   min-width: 0;
+  cursor: pointer;
 }
 
 .item-name {
@@ -852,6 +872,12 @@ watch(() => route.query.keyword, (newKeyword) => {
   width: 100px;
 }
 
+.item-uploader {
+  width: 100px;
+  color: #475569;
+  font-size: 13px;
+}
+
 .item-size {
   width: 80px;
   text-align: right;
@@ -868,6 +894,7 @@ watch(() => route.query.keyword, (newKeyword) => {
 .item-actions {
   display: flex;
   gap: 4px;
+  cursor: default;
 }
 
 /* 分页 */
