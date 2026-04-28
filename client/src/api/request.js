@@ -15,6 +15,28 @@ const request = axios.create({
 // 防止重复弹窗
 let isTokenExpiredModalShown = false
 
+// 处理登录过期
+function handleTokenExpired() {
+  if (isTokenExpiredModalShown) return
+  isTokenExpiredModalShown = true
+  localStorage.removeItem('token')
+  localStorage.removeItem('user')
+  Modal.confirm({
+    title: '登录凭据已过期',
+    content: '您的登录状态已失效，请重新登录',
+    okText: '重新登录',
+    cancelText: '取消',
+    onOk: () => {
+      router.push('/login')
+      isTokenExpiredModalShown = false
+    },
+    onCancel: () => {
+      router.push('/login')
+      isTokenExpiredModalShown = false
+    }
+  })
+}
+
 // 请求拦截器
 request.interceptors.request.use(
   config => {
@@ -38,24 +60,7 @@ request.interceptors.response.use(
     if (error.response) {
       switch (error.response.status) {
         case 401:
-          if (!isTokenExpiredModalShown) {
-            isTokenExpiredModalShown = true
-            localStorage.removeItem('token')
-            localStorage.removeItem('user')
-            Modal.confirm({
-              title: '登录凭据已过期',
-              content: '您的登录状态已失效，请重新登录',
-              okText: '重新登录',
-              cancelText: '取消',
-              onOk: () => {
-                router.push('/login')
-                isTokenExpiredModalShown = false
-              },
-              onCancel: () => {
-                isTokenExpiredModalShown = false
-              }
-            })
-          }
+          handleTokenExpired()
           break
         case 403:
           message.error('没有权限执行此操作')

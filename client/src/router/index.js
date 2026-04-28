@@ -87,13 +87,26 @@ const router = createRouter({
   routes
 })
 
-router.beforeEach((to, from, next) => {
+router.beforeEach(async (to, from, next) => {
   const userStore = useUserStore()
 
   if (to.meta.requiresAuth !== false && !userStore.isLoggedIn) {
     next('/login')
+  } else if (to.meta.requiresAuth !== false && userStore.isLoggedIn && to.path !== '/login') {
+    // 验证token是否有效：调用 /api/auth/me
+    try {
+      await userStore.fetchCurrentUser()
+      next()
+    } catch {
+      next(false) // 中断导航，等待拦截器弹窗处理
+    }
   } else if (to.path === '/login' && userStore.isLoggedIn) {
-    next('/')
+    try {
+      await userStore.fetchCurrentUser()
+      next('/')
+    } catch {
+      next('/login')
+    }
   } else {
     next()
   }

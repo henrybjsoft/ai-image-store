@@ -16,7 +16,7 @@ function authenticateToken(req, res, next) {
 
   jwt.verify(token, JWT_SECRET, async (err, user) => {
     if (err) {
-      return res.status(403).json({
+      return res.status(401).json({
         success: false,
         message: '令牌无效或已过期'
       });

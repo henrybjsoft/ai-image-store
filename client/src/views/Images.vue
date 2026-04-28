@@ -817,14 +817,6 @@ watch(() => route.query.keyword, (newKeyword) => {
   border: 2px solid transparent;
 }
 
-.list-item {
-  cursor: pointer;
-}
-
-.list-item {
-  cursor: pointer;
-}
-
 .list-item:hover {
   box-shadow: 0 4px 12px rgba(0, 0, 0, 0.08);
 }
